@@ -30,8 +30,17 @@ sub _type_check {
 # Moo calls this method to obtain the coerced value when an attribute
 # is declared with `coerce => 1`, and stores the returned value.
 sub coerce {
-    my $self = shift;
-    return $self->{type}->coerce(@_);
+    my ($self, $value) = @_;
+    my $type = $self->{type};
+
+    # Mouse's coerce caches a coercion rule on the type even when no
+    # rules are defined, which flips has_coercion on shared built-in
+    # types such as Int and breaks later subtype coercion definitions
+    # in the same process. When the type has no coercion rules, return
+    # the value as-is and let the isa check validate it.
+    return $value unless $type->has_coercion;
+
+    return $type->coerce($value);
 }
 
 1;
