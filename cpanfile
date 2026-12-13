@@ -7,6 +7,8 @@ on configure => sub {
 };
 
 on test => sub {
-    requires 'Moo';
+    # Obtaining coercions from a type object via `coerce => 1` was
+    # introduced in Moo 1.006000.
+    requires 'Moo', '1.006000';
     requires 'Test::More', '0.98';
 };
